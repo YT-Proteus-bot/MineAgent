@@ -858,7 +858,7 @@ results = ctx.delegate_many(
 | `open_meteo` | 查城市当前天气与未来三天预报 |
 | `webhook_send` | 向任意 Webhook 发消息（Slack / 飞书 / 钉钉 / Discord 通用） |
 | `tavily_search` | Tavily 深度搜索，返回带来源的摘要（需 `TAVILY_API_KEY`） |
-| `keenable_search` | Keenable 网页搜索，返回标题、链接和摘要（需 `KEENABLE_API_KEY`；数据政策见下方说明） |
+| `keenable_search` | Keenable 网页搜索，返回标题、链接和摘要（需 `KEENABLE_API_KEY`，10 万次/月免费；数据政策见下方说明） |
 | `serper_search` | Serper.dev 的 Google 搜索结果（需 `SERPER_API_KEY`） |
 
 **文件与目录（8）**
@@ -978,6 +978,8 @@ results = ctx.delegate_many(
 节点参数里的「API Key」只在预览时生效，生成的 `agent.py` 只读环境变量。
 
 - **Keenable**：`KEENABLE_API_KEY` 必填，申请见 <https://app.keenable.ai/console/api-keys>。
+  计费：每个组织每月 10 万次免费（约 $400 额度），超出后 $4 / 1000 次，从预充值余额里扣；
+  未配置 key 的免 key 通道按 IP 限流（每小时约 1000 次，官方说明限额可能调整），本预设不走这条路。
   它默认会记录查询、结果、IP 和 user agent，只有 Enterprise 的零留存组织例外，
   详见 <https://docs.keenable.ai/data-privacy>。
 - **Tavily / Serper.dev / WolframAlpha**：同样会记录各自的请求，处理方式见各家隐私政策。
