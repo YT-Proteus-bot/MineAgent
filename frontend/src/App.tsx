@@ -25,6 +25,10 @@ export default function App() {
   const setRightTab = useStore((s) => s.setRightTab)
   const undo = useStore((s) => s.undo)
   const redo = useStore((s) => s.redo)
+  const copySelection = useStore((s) => s.copySelection)
+  const cutSelection = useStore((s) => s.cutSelection)
+  const pasteSelection = useStore((s) => s.pasteSelection)
+  const selectAllNodes = useStore((s) => s.selectAllNodes)
   const toast = useStore((s) => s.toast)
 
   const [userCenterOpen, setUserCenterOpen] = useState(false)
@@ -139,7 +143,7 @@ export default function App() {
         if (dirty) save()
         return
       }
-      // 在输入框里按 Ctrl+Z 交给浏览器自己处理（撤销打字），不动画布
+      // 在输入框里按 Ctrl+Z / C / V 交给浏览器自己处理（撤销打字、复制粘贴文字），不动画布
       if (typing) return
       if (key === 'z') {
         e.preventDefault()
@@ -148,11 +152,22 @@ export default function App() {
       } else if (key === 'y') {
         e.preventDefault()
         redo()
+      } else if (key === 'c') {
+        // 没有选中节点时不拦：留给浏览器复制页面文字
+        if (copySelection()) e.preventDefault()
+      } else if (key === 'x') {
+        if (cutSelection()) e.preventDefault()
+      } else if (key === 'v') {
+        e.preventDefault()
+        pasteSelection()
+      } else if (key === 'a') {
+        e.preventDefault()
+        selectAllNodes()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [dirty, save, undo, redo])
+  }, [dirty, save, undo, redo, copySelection, cutSelection, pasteSelection, selectAllNodes])
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
