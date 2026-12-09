@@ -28,6 +28,8 @@
   超出范围夹回边界，不再把 400 甩给用户
 - 预设描述里补上 Keenable 默认记录查询与结果的数据政策；README 里第三方 key 的申请入口
   和数据政策收敛到「第三方 key 与数据政策」一处，不再散在表格行里
+- **说明里补上计费口径**：`keenable_search` 的说明写清 10 万次/月免费、超出 $4 / 1000 次；
+  工具弹层里长 URL 现在会换行，不再被容器裁成「https://docs」
 - [`tools/test_tool_presets.py`](tools/test_tool_presets.py) 用 mock 的 `urlopen` 断言请求地址、头部、
   body、输出格式和错误文案，不再只验「无 key 时返回提示」
 

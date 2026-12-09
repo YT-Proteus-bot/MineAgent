@@ -1169,8 +1169,8 @@ def run(ctx: NodeContext):
 
 _add(
     "keenable_search", "Keenable 搜索",
-    "Keenable 网页搜索，返回标题、链接和摘要（需要 KEENABLE_API_KEY；"
-    "Keenable 默认会记录查询与结果，见 https://docs.keenable.ai/data-privacy）。",
+    "Keenable 网页搜索，返回标题、链接和摘要。需要 KEENABLE_API_KEY：每月 10 万次免费，"
+    "超出 $4 / 1000 次；默认会记录查询与结果，数据政策见 docs.keenable.ai/data-privacy。",
     "query: str",
     '''
 from runtime_sdk import NodeContext
