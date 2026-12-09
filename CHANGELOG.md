@@ -5,6 +5,34 @@
 
 ---
 
+## 2026-12-09 · 搜索预设的参数与错误处理
+
+`keenable_search`（PR #3）合入后补的几个口子，顺带把同类搜索预设的条数参数接上；预设总数不变。
+
+### 新增
+
+- **`__PARAM_<KEY>__` 占位符**：预设的原生代码可以取画布节点上填的参数，
+  由 [`codegen/native.py`](backend/app/codegen/native.py) 在生成时替换成字面量
+- `serper_search` 多一个「条数」参数（1-100，默认 10）；`tavily_search`（1-20）和
+  `keenable_search`（1-50）的条数标上了各自的取值范围
+
+### 修复
+
+- **原生代码拿不到画布参数**：`keenable_search` 的 `max_results` 生成 `agent.py` 后一直写死 5，
+  `tavily_search` 同样写死 5、`serper_search` 写死 10，画布上填的条数只在预览生效。
+  现在三个预设的两条路径用同一份值；`api_key` 仍然只给预览用
+  （生成的代码走环境变量，避免密钥落进产物）
+- **HTTP 错误直接抛**（`keenable_search`）：402 欠费、429 限流、401/403 key 失效原来会冒
+  `urllib.error.HTTPError`，现在翻成一句能照做的中文
+- **入参没校验**：`keenable_search` 空查询直接返回提示；三个搜索预设的条数不是数字时退回默认值、
+  超出范围夹回边界，不再把 400 甩给用户
+- 预设描述里补上 Keenable 默认记录查询与结果的数据政策；README 里第三方 key 的申请入口
+  和数据政策收敛到「第三方 key 与数据政策」一处，不再散在表格行里
+- [`tools/test_tool_presets.py`](tools/test_tool_presets.py) 用 mock 的 `urlopen` 断言请求地址、头部、
+  body、输出格式和错误文案，不再只验「无 key 时返回提示」
+
+---
+
 ## 2026-11-23 · 重排模型
 
 主题是**重排模型**：画布配置原来只有「向量模型 / 向量库」，检索出来只能按向量相似度排序，

@@ -1117,8 +1117,13 @@ def run(ctx: NodeContext):
     if not key:
         return "需要 TAVILY_API_KEY（https://tavily.com 申请后填进 .env）"
     q = (ctx.params.get("query") or ctx.text).strip()
+    try:
+        n = int(ctx.params.get("max_results") or 5)
+    except (TypeError, ValueError):
+        n = 5
+    n = max(1, min(20, n))  # Tavily 的 max_results 只接受 0-20
     body = json.dumps({"api_key": key, "query": q,
-                       "max_results": int(ctx.params.get("max_results") or 5),
+                       "max_results": n,
                        "include_answer": True}).encode("utf-8")
     req = urllib.request.Request("https://api.tavily.com/search", data=body,
                                  method="POST",
@@ -1139,8 +1144,13 @@ def run(ctx: NodeContext):
     key = os.environ.get("TAVILY_API_KEY") or ""
     if not key:
         return "需要 TAVILY_API_KEY（https://tavily.com 申请后填进 .env）"
+    try:
+        n = int(__PARAM_MAX_RESULTS__ or 5)  # 由 codegen/native.py 换成画布上填的值
+    except (TypeError, ValueError):
+        n = 5
+    n = max(1, min(20, n))  # Tavily 的 max_results 只接受 0-20
     body = json.dumps({"api_key": key, "query": query,
-                       "max_results": 5, "include_answer": True}).encode("utf-8")
+                       "max_results": n, "include_answer": True}).encode("utf-8")
     req = urllib.request.Request("https://api.tavily.com/search", data=body,
                                  method="POST",
                                  headers={"Content-Type": "application/json"})
@@ -1153,12 +1163,14 @@ def run(ctx: NodeContext):
     return "\\n\\n".join(out) or "没有结果"
 ''',
     [{"key": "query", "label": "查询", "default": ""},
-     {"key": "max_results", "label": "条数", "default": 5},
-     {"key": "api_key", "label": "API Key（或用环境变量）", "default": ""}],
+     {"key": "max_results", "label": "条数（1-20）", "default": 5},
+     {"key": "api_key", "label": "API Key（预览用；生成的代码读环境变量）", "default": ""}],
 )
 
 _add(
-    "keenable_search", "Keenable 搜索", "Keenable 网页搜索，返回标题、链接和摘要（需要 KEENABLE_API_KEY）。",
+    "keenable_search", "Keenable 搜索",
+    "Keenable 网页搜索，返回标题、链接和摘要（需要 KEENABLE_API_KEY；"
+    "Keenable 默认会记录查询与结果，见 https://docs.keenable.ai/data-privacy）。",
     "query: str",
     '''
 from runtime_sdk import NodeContext
@@ -1168,20 +1180,53 @@ def run(ctx: NodeContext):
     """Keenable：POST /v1/search，返回 results[{title, url, snippet}]。"""
     import json
     import os
+    import urllib.error
     import urllib.request
 
+    def _fail(e):
+        """把 HTTP 错误翻成一句能照做的中文。"""
+        try:
+            detail = json.loads(e.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            detail = {}
+        if not isinstance(detail, dict):
+            detail = {}
+        code = detail.get("code") or ""
+        msg = detail.get("message") or detail.get("error") or ""
+        if e.code == 402 or code == "insufficient_credits":
+            hint = "（额度用完了，去 https://app.keenable.ai/console/billing 充值）"
+        elif e.code == 429:
+            hint = "（被限流了，等 Retry-After 指示的时间再试）"
+        elif e.code in (401, 403):
+            hint = "（Key 不对或已失效，检查 KEENABLE_API_KEY）"
+        else:
+            hint = ""
+        return f"Keenable 返回 {e.code}：{msg or e.reason}{hint}"
+
+    q = (ctx.params.get("query") or ctx.text).strip()
+    try:
+        n = int(ctx.params.get("max_results") or 5)
+    except (TypeError, ValueError):
+        n = 5
+    n = max(1, min(50, n))
     key = os.environ.get("KEENABLE_API_KEY") or ctx.params.get("api_key") or ""
     if not key:
         return "需要 KEENABLE_API_KEY（https://keenable.ai 申请后填进 .env）"
-    q = (ctx.params.get("query") or ctx.text).strip()
-    body = json.dumps({"query": q,
-                       "max_results": int(ctx.params.get("max_results") or 5)}).encode("utf-8")
-    req = urllib.request.Request("https://api.keenable.ai/v1/search", data=body,
-                                 method="POST",
-                                 headers={"X-API-Key": key,
-                                          "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.loads(r.read().decode("utf-8", "replace"))
+    if not q:
+        return "需要查询内容：在「查询」参数里填，或从上游节点传进来"
+
+    req = urllib.request.Request(
+        "https://api.keenable.ai/v1/search", method="POST",
+        headers={"X-API-Key": key, "Content-Type": "application/json"},
+        data=json.dumps({"query": q, "max_results": n}).encode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        return _fail(e)
+    except urllib.error.URLError as e:
+        return f"Keenable 请求失败：{getattr(e, 'reason', e)}"
+
     out = []
     for item in data.get("results", []):
         out.append(f"### {item.get('title')}\\n{(item.get('snippet') or '')[:300]}\\n"
@@ -1191,18 +1236,53 @@ def run(ctx: NodeContext):
     '''
     import json
     import os
+    import urllib.error
     import urllib.request
 
+    def _fail(e):
+        """把 HTTP 错误翻成一句能照做的中文。"""
+        try:
+            detail = json.loads(e.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            detail = {}
+        if not isinstance(detail, dict):
+            detail = {}
+        code = detail.get("code") or ""
+        msg = detail.get("message") or detail.get("error") or ""
+        if e.code == 402 or code == "insufficient_credits":
+            hint = "（额度用完了，去 https://app.keenable.ai/console/billing 充值）"
+        elif e.code == 429:
+            hint = "（被限流了，等 Retry-After 指示的时间再试）"
+        elif e.code in (401, 403):
+            hint = "（Key 不对或已失效，检查 KEENABLE_API_KEY）"
+        else:
+            hint = ""
+        return f"Keenable 返回 {e.code}：{msg or e.reason}{hint}"
+
+    q = (query or "").strip()
+    try:
+        n = int(__PARAM_MAX_RESULTS__ or 5)  # 由 codegen/native.py 换成画布上填的值
+    except (TypeError, ValueError):
+        n = 5
+    n = max(1, min(50, n))
     key = os.environ.get("KEENABLE_API_KEY") or ""
     if not key:
         return "需要 KEENABLE_API_KEY（https://keenable.ai 申请后填进 .env）"
-    body = json.dumps({"query": query, "max_results": 5}).encode("utf-8")
-    req = urllib.request.Request("https://api.keenable.ai/v1/search", data=body,
-                                 method="POST",
-                                 headers={"X-API-Key": key,
-                                          "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.loads(r.read().decode("utf-8", "replace"))
+    if not q:
+        return "需要查询内容：在「查询」参数里填，或从上游节点传进来"
+
+    req = urllib.request.Request(
+        "https://api.keenable.ai/v1/search", method="POST",
+        headers={"X-API-Key": key, "Content-Type": "application/json"},
+        data=json.dumps({"query": q, "max_results": n}).encode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        return _fail(e)
+    except urllib.error.URLError as e:
+        return f"Keenable 请求失败：{getattr(e, 'reason', e)}"
+
     out = []
     for item in data.get("results", []):
         out.append(f"### {item.get('title')}\\n{(item.get('snippet') or '')[:300]}\\n"
@@ -1210,8 +1290,8 @@ def run(ctx: NodeContext):
     return "\\n\\n".join(out) or "没有结果"
 ''',
     [{"key": "query", "label": "查询", "default": ""},
-     {"key": "max_results", "label": "条数", "default": 5},
-     {"key": "api_key", "label": "API Key（或用环境变量）", "default": ""}],
+     {"key": "max_results", "label": "条数（1-50）", "default": 5},
+     {"key": "api_key", "label": "API Key（预览用；生成的代码读环境变量）", "default": ""}],
 )
 
 _add(
@@ -1231,7 +1311,12 @@ def run(ctx: NodeContext):
     if not key:
         return "需要 SERPER_API_KEY（https://serper.dev 申请）"
     q = (ctx.params.get("query") or ctx.text).strip()
-    body = json.dumps({"q": q, "num": 10}).encode("utf-8")
+    try:
+        n = int(ctx.params.get("max_results") or 10)
+    except (TypeError, ValueError):
+        n = 10
+    n = max(1, min(100, n))  # Serper 的 num 上限 100
+    body = json.dumps({"q": q, "num": n}).encode("utf-8")
     req = urllib.request.Request("https://google.serper.dev/search", data=body,
                                  method="POST",
                                  headers={"X-API-KEY": key,
@@ -1253,7 +1338,12 @@ def run(ctx: NodeContext):
     key = os.environ.get("SERPER_API_KEY") or ""
     if not key:
         return "需要 SERPER_API_KEY（https://serper.dev 申请）"
-    body = json.dumps({"q": query, "num": 10}).encode("utf-8")
+    try:
+        n = int(__PARAM_MAX_RESULTS__ or 10)  # 由 codegen/native.py 换成画布上填的值
+    except (TypeError, ValueError):
+        n = 10
+    n = max(1, min(100, n))  # Serper 的 num 上限 100
+    body = json.dumps({"q": query, "num": n}).encode("utf-8")
     req = urllib.request.Request("https://google.serper.dev/search", data=body,
                                  method="POST",
                                  headers={"X-API-KEY": key,
@@ -1266,7 +1356,8 @@ def run(ctx: NodeContext):
     return "\\n\\n".join(out) or "没有结果"
 ''',
     [{"key": "query", "label": "查询", "default": ""},
-     {"key": "api_key", "label": "API Key（或用环境变量）", "default": ""}],
+     {"key": "max_results", "label": "条数（1-100）", "default": 10},
+     {"key": "api_key", "label": "API Key（预览用；生成的代码读环境变量）", "default": ""}],
 )
 
 _add(
