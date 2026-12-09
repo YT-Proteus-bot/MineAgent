@@ -41,6 +41,19 @@ def _q(text: str) -> str:
     return json.dumps(text or "", ensure_ascii=False)
 
 
+def _literal(value: Any) -> str:
+    """把节点参数写成 Python 字面量，空值退化成空字符串。
+
+    预设的原生代码里用 `__PARAM_<KEY>__` 占位，生成时换成本函数的结果，
+    这样「画布上填的参数」和「生成的 agent.py」是同一份值。
+    """
+    if isinstance(value, bool):
+        return "True" if value else "False"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    return _q(str(value if value is not None else ""))
+
+
 def _ascii_id(text: str, fallback: str = "agent") -> str:
     """只保留 ASCII 字母数字和 `_` / `-`。
 
@@ -220,6 +233,12 @@ def _block_tool(node: Dict[str, Any]) -> str:
         body = spec["native"]
         for placeholder, key in (("__URL__", "url"), ("__BODY__", "body"), ("__PATH__", "path")):
             body = body.replace(placeholder, _text(p, key, ""))
+        # 预设自己声明过的参数：__PARAM_<KEY>__ 换成节点上填的值。
+        # 只换代码里真写了占位符的参数，所以 api_key 这类秘密不会落进生成的代码。
+        for item in (spec.get("params") or []):
+            name = _text(item, "key", "") if isinstance(item, dict) else ""
+            if name:
+                body = body.replace(f"__PARAM_{name.upper()}__", _literal(p.get(name)))
         arg = spec.get("args") or "query: str"
         return (
             f"@tool\n"
