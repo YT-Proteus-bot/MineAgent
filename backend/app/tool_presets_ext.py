@@ -1158,6 +1158,63 @@ def run(ctx: NodeContext):
 )
 
 _add(
+    "keenable_search", "Keenable 搜索", "Keenable 网页搜索，返回标题、链接和摘要（需要 KEENABLE_API_KEY）。",
+    "query: str",
+    '''
+from runtime_sdk import NodeContext
+
+
+def run(ctx: NodeContext):
+    """Keenable：POST /v1/search，返回 results[{title, url, snippet}]。"""
+    import json
+    import os
+    import urllib.request
+
+    key = os.environ.get("KEENABLE_API_KEY") or ctx.params.get("api_key") or ""
+    if not key:
+        return "需要 KEENABLE_API_KEY（https://keenable.ai 申请后填进 .env）"
+    q = (ctx.params.get("query") or ctx.text).strip()
+    body = json.dumps({"query": q,
+                       "max_results": int(ctx.params.get("max_results") or 5)}).encode("utf-8")
+    req = urllib.request.Request("https://api.keenable.ai/v1/search", data=body,
+                                 method="POST",
+                                 headers={"X-API-Key": key,
+                                          "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.loads(r.read().decode("utf-8", "replace"))
+    out = []
+    for item in data.get("results", []):
+        out.append(f"### {item.get('title')}\\n{(item.get('snippet') or '')[:300]}\\n"
+                   f"- 来源：{item.get('url')}")
+    return "\\n\\n".join(out) or "没有结果"
+''',
+    '''
+    import json
+    import os
+    import urllib.request
+
+    key = os.environ.get("KEENABLE_API_KEY") or ""
+    if not key:
+        return "需要 KEENABLE_API_KEY（https://keenable.ai 申请后填进 .env）"
+    body = json.dumps({"query": query, "max_results": 5}).encode("utf-8")
+    req = urllib.request.Request("https://api.keenable.ai/v1/search", data=body,
+                                 method="POST",
+                                 headers={"X-API-Key": key,
+                                          "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.loads(r.read().decode("utf-8", "replace"))
+    out = []
+    for item in data.get("results", []):
+        out.append(f"### {item.get('title')}\\n{(item.get('snippet') or '')[:300]}\\n"
+                   f"- 来源：{item.get('url')}")
+    return "\\n\\n".join(out) or "没有结果"
+''',
+    [{"key": "query", "label": "查询", "default": ""},
+     {"key": "max_results", "label": "条数", "default": 5},
+     {"key": "api_key", "label": "API Key（或用环境变量）", "default": ""}],
+)
+
+_add(
     "serper_search", "Google 搜索", "Serper.dev 的 Google 搜索结果（需要 SERPER_API_KEY）。",
     "query: str",
     '''

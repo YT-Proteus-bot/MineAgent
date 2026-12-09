@@ -833,12 +833,12 @@ results = ctx.delegate_many(
 常驻调度（Router 7×24 监听 IM / GitHub 事件、Watchdog 自恢复）属于**服务层**，
 目前只在服务设置里预留了并发、超时、断点续跑等配置项，事件源接入还没做。
 
-### 工具节点的预设（73 个）
+### 工具节点的预设（74 个）
 
 拖一个 `tool` 节点进来，在「节点详情」里选预设，参数和代码会一起填好，不用自己写。
 每个预设都有两份实现：`preview`（零依赖预览用）和 `native`（生成 `agent.py` 用）。
 
-**网络与搜索（17）**
+**网络与搜索（18）**
 
 | 预设 | 作用 |
 | --- | --- |
@@ -858,6 +858,7 @@ results = ctx.delegate_many(
 | `open_meteo` | 查城市当前天气与未来三天预报 |
 | `webhook_send` | 向任意 Webhook 发消息（Slack / 飞书 / 钉钉 / Discord 通用） |
 | `tavily_search` | Tavily 深度搜索，返回带来源的摘要（需 `TAVILY_API_KEY`） |
+| `keenable_search` | Keenable 网页搜索，返回标题、链接和摘要（需 `KEENABLE_API_KEY`；Keenable 默认会记录查询，见 https://docs.keenable.ai/data-privacy ） |
 | `serper_search` | Serper.dev 的 Google 搜索结果（需 `SERPER_API_KEY`） |
 
 **文件与目录（8）**

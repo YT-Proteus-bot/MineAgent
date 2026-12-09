@@ -34,6 +34,8 @@ CASES = [
     ("open_meteo", "北京", {"city": "北京"}),
     ("github_api", "repos/openai/openai-python", {"path": "repos/openai/openai-python"}),
     ("python_repl", "", {"code": "print(6*7)"}),
+    # 没配 KEENABLE_API_KEY 时只返回提示，不发请求
+    ("keenable_search", "MineAgent", {"query": "MineAgent"}),
 ]
 
 

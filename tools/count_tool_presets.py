@@ -14,6 +14,7 @@ from backend.app.tool_presets import TOOL_PRESETS  # noqa: E402
 KEY_PATTERNS = [
     (r"TAVILY_API_KEY", "需要 TAVILY_API_KEY"),
     (r"SERPER_API_KEY", "需要 SERPER_API_KEY"),
+    (r"KEENABLE_API_KEY", "需要 KEENABLE_API_KEY"),
     (r"WOLFRAM_APP_ID", "需要 WOLFRAM_APP_ID"),
     (r"GITHUB_TOKEN", "可选 GITHUB_TOKEN"),
 ]
@@ -43,6 +44,7 @@ def main():
     print(f"tool 节点可套用的预设总数：{len(TOOL_PRESETS)}\n")
     order = ["零依赖", "需要 markdown", "需要 pypdf", "需要 python-docx",
              "可选 GITHUB_TOKEN", "需要 TAVILY_API_KEY", "需要 SERPER_API_KEY",
+             "需要 KEENABLE_API_KEY",
              "需要 WOLFRAM_APP_ID"]
     for key in order:
         items = buckets.get(key) or []
