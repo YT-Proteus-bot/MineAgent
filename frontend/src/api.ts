@@ -164,7 +164,7 @@ export const api = {
     }),
   clearNodeModel: (id: string, nodeId: string) =>
     request<{ ok: boolean }>(`/api/canvases/${id}/nodes/${nodeId}/model`, { method: 'DELETE' }),
-  applyToolPreset: (canvasId: string, nodeId: string, preset: string) =>
+  applyToolPreset: (canvasId: string, nodeId: string, preset: string, node?: Record<string, any>) =>
     request<{
       ok: boolean
       preset: string
@@ -174,12 +174,14 @@ export const api = {
       params: Record<string, any>
     }>(`/api/canvases/${canvasId}/nodes/${nodeId}/apply-tool`, {
       method: 'POST',
-      body: JSON.stringify({ preset }),
+      // node 一起带上：新拖进来的节点还没存进画布，后端要靠它现算代码
+      body: JSON.stringify({ preset, node }),
     }),
-  describeNode: (canvasId: string, nodeId: string) =>
+  describeNode: (canvasId: string, nodeId: string, node?: Record<string, any>) =>
     request<{ ok: boolean; description: string }>(
       `/api/canvases/${canvasId}/nodes/${nodeId}/describe`,
-      { method: 'POST' },
+      // node 一起带上：还没保存的节点要靠它现算介绍
+      { method: 'POST', body: JSON.stringify({ node }) },
     ),
 
   env: (id: string) => request<Record<string, any>>(`/api/canvases/${id}/env`),

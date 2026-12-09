@@ -813,35 +813,51 @@ def delete_canvas(canvas_id: str):
 
 
 @router.post("/{canvas_id}/nodes/{node_id}/describe")
-def describe_node(canvas_id: str, node_id: str):
-    """根据节点代码生成一句话介绍，写回节点说明。"""
+def describe_node(canvas_id: str, node_id: str, payload: Optional[Dict[str, Any]] = None):
+    """根据节点代码生成一句话介绍，写回节点说明。
+
+    和 apply-tool 一样：节点还没保存过时，用前端带上来的 `node` 现算、不写库。
+    """
+    draft = (payload or {}).get("node")
     with get_conn() as conn:
         row = _fetch(conn, canvas_id)
         graph = json.loads(row["graph"] or "{}")
         node = next((n for n in graph.get("nodes") or [] if n["id"] == node_id), None)
-        if node is None:
-            raise HTTPException(404, "节点不存在")
+        saved = node is not None
+        if not saved:
+            if not isinstance(draft, dict) or not draft:
+                raise HTTPException(404, "节点不存在")
+            node = {"id": node_id, "data": dict(draft)}
         data = node.setdefault("data", {})
         code = data.get("code") or data.get("preview_code") or ""
         summary = summarize_code(code)
         data["description"] = summary
-        conn.execute(
-            "UPDATE canvases SET graph = ?, updated_at = ? WHERE id = ?",
-            (json.dumps(graph, ensure_ascii=False), now_iso(), canvas_id),
-        )
+        if saved:
+            conn.execute(
+                "UPDATE canvases SET graph = ?, updated_at = ? WHERE id = ?",
+                (json.dumps(graph, ensure_ascii=False), now_iso(), canvas_id),
+            )
     return {"ok": True, "description": summary}
 
 
 @router.post("/{canvas_id}/nodes/{node_id}/apply-tool")
 def apply_tool_preset(canvas_id: str, node_id: str, payload: Dict[str, Any]):
-    """给 tool 节点套用内置工具：写入预览代码 + agent.py 原生代码。"""
+    """给 tool 节点套用内置工具：写入预览代码 + agent.py 原生代码。
+
+    节点可能还没保存过（刚拖进画布就套工具），这时用前端带上来的 `node` 现算代码、
+    不写库——套工具不该逼用户先存一次画布，下次保存时自然会落盘。
+    """
     preset = str(payload.get("preset") or "")
+    draft = payload.get("node")
     with get_conn() as conn:
         row = _fetch(conn, canvas_id)
         graph = json.loads(row["graph"] or "{}")
         node = next((n for n in graph.get("nodes") or [] if n["id"] == node_id), None)
-        if node is None:
-            raise HTTPException(404, "节点不存在")
+        saved = node is not None
+        if not saved:
+            if not isinstance(draft, dict) or not draft:
+                raise HTTPException(404, "节点不存在")
+            node = {"id": node_id, "data": dict(draft)}
         data = node.setdefault("data", {})
         params = data.setdefault("params", {})
         params["preset"] = preset
@@ -864,10 +880,11 @@ def apply_tool_preset(canvas_id: str, node_id: str, payload: Dict[str, Any]):
                                 else CODE_TEMPLATES.get("tool", ""))
         data["code_touched"] = False
         data["code_generated"] = True
-        conn.execute(
-            "UPDATE canvases SET graph = ?, updated_at = ? WHERE id = ?",
-            (json.dumps(graph, ensure_ascii=False), now_iso(), canvas_id),
-        )
+        if saved:
+            conn.execute(
+                "UPDATE canvases SET graph = ?, updated_at = ? WHERE id = ?",
+                (json.dumps(graph, ensure_ascii=False), now_iso(), canvas_id),
+            )
     return {
         "ok": True,
         "preset": preset,
