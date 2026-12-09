@@ -9,6 +9,7 @@ import {
   type NodeChange,
 } from '@xyflow/react'
 import { api, runCanvas, type RunHandle } from './api'
+import * as clip from './clipboard'
 import type { ConflictInfo } from './components/ConflictDialog'
 
 /** 上传模板的请求体（startUpload 与冲突重试共用） */
@@ -315,6 +316,10 @@ interface AppState {
   clearNodeModel: (nodeId: string) => Promise<void>
   removeNode: (id: string) => void
   duplicateNode: (id: string) => void
+  copySelection: () => boolean
+  cutSelection: () => boolean
+  pasteSelection: () => void
+  selectAllNodes: () => void
   resetNodeSize: (id: string) => void
   autoLayout: () => void
   setViewport: (v: { x: number; y: number; zoom: number }) => void
@@ -1107,6 +1112,76 @@ export const useStore = create<AppState>((set, get) => ({
       data: { ...src.data, name: `${src.data.name}_copy`, status: 'idle' },
     }
     set({ nodes: [...get().nodes, copy], selectedNodeId: newId, dirty: true })
+  },
+
+  copySelection: () => {
+    const ids = clip.selectionIds(get().nodes, get().selectedNodeId)
+    const payload = clip.buildPayload(get().nodes, get().edges, ids)
+    if (!payload) return false
+    clip.write(payload)
+    get().toast(`已复制 ${payload.nodes.length} 个节点（Ctrl+V 粘贴）`, 'info')
+    return true
+  },
+
+  cutSelection: () => {
+    const ids = clip.selectionIds(get().nodes, get().selectedNodeId)
+    const payload = clip.buildPayload(get().nodes, get().edges, ids)
+    if (!payload) return false
+    clip.write(payload)
+    const gone = new Set(ids)
+    // 和 removeNode 一样，顺手把这些节点从别人的组织关系里摘掉，避免悬空引用
+    const nodes = get()
+      .nodes.filter((n) => !gone.has(n.id))
+      .map((n) => {
+        const org = (n.data.org as AgentOrg) || ({} as AgentOrg)
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            org: {
+              superior: gone.has(org.superior || '') ? '' : org.superior || '',
+              subordinates: (org.subordinates || []).filter((x) => !gone.has(x)),
+              peers: (org.peers || []).filter((x) => !gone.has(x)),
+            },
+          },
+        }
+      })
+    const selectedNodeId = get().selectedNodeId
+    set({
+      nodes,
+      edges: get().edges.filter((e) => !gone.has(e.source) && !gone.has(e.target)),
+      selectedNodeId: selectedNodeId && gone.has(selectedNodeId) ? null : selectedNodeId,
+      dirty: true,
+    })
+    get().toast(`已剪切 ${payload.nodes.length} 个节点（Ctrl+V 粘贴）`, 'info')
+    return true
+  },
+
+  pasteSelection: () => {
+    const payload = clip.read()
+    if (!payload) {
+      get().toast('剪贴板里没有节点：先选中节点按 Ctrl+C', 'info')
+      return
+    }
+    const existing = get().nodes
+    const { nodes, edges } = clip.instantiate(payload, existing)
+    set({
+      // 粘贴完只选中新贴的这一份，和常见编辑器一致
+      nodes: [...existing.map((n) => (n.selected ? { ...n, selected: false } : n)), ...nodes],
+      edges: [...get().edges, ...edges],
+      selectedNodeId: nodes[0]?.id ?? null,
+      dirty: true,
+    })
+    get().toast(`已粘贴 ${nodes.length} 个节点`, 'ok')
+  },
+
+  selectAllNodes: () => {
+    const nodes = get().nodes
+    if (!nodes.length) return
+    set({
+      nodes: nodes.map((n) => (n.selected ? n : { ...n, selected: true })),
+      selectedNodeId: get().selectedNodeId || nodes[0].id,
+    })
   },
 
   resetNodeSize: (id) => {
