@@ -694,7 +694,8 @@ export const useStore = create<AppState>((set, get) => ({
     const canvas = get().canvas
     if (!canvas) return
     try {
-      const res = await api.applyToolPreset(canvas.id, nodeId, preset)
+      const target = get().nodes.find((n) => n.id === nodeId)
+      const res = await api.applyToolPreset(canvas.id, nodeId, preset, target?.data)
       set({
         nodes: get().nodes.map((n) =>
           n.id === nodeId

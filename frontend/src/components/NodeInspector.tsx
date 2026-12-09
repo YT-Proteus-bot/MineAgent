@@ -271,7 +271,7 @@ export default function NodeInspector() {
     if (!canvas) return
     setDescribing(true)
     try {
-      const res = await api.describeNode(canvas.id, node.id)
+      const res = await api.describeNode(canvas.id, node.id, node.data)
       updateNode(node.id, { description: res.description })
       toast('已根据代码生成介绍', 'ok')
     } catch (err: any) {
