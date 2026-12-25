@@ -5,7 +5,7 @@
 节点是画布上的独立、可编辑步骤。每个节点在「节点详情」中有说明、参数和代码逻辑；
 悬停节点或节点面板条目会显示「概念 / 解释 / 用途 / 编码建议」。
 
-![按关键词搜索节点](../screenshots/09-node-library.png)
+![按关键词搜索节点](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/09-node-library.png)
 
 *图 1 · 在节点面板搜索「检索」：RAG 的每一步都是独立节点。*
 

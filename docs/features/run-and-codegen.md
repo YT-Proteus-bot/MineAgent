@@ -5,7 +5,7 @@
 MineAgent 的核心不是「搭完图只给个 JSON」，而是把画布持续编译成真正的 Python 项目，并尽可能直接执行它。
 这一页讲清楚保存、生成、运行、事件流和导出项目之间的关系。
 
-![运行面板](../screenshots/05-run.png)
+![运行面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/05-run.png)
 
 *图 1 · 运行面板：左侧输入任务，右侧逐条展示执行节点、耗时、模型输出和最终结果。*
 

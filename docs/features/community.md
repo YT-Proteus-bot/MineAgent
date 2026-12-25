@@ -5,7 +5,7 @@
 画布可以像配置文件一样分享：把作品提交成社区模板，别人在应用里一键加载成新画布。
 入口都在右上角「👤 用户中心」下拉菜单：**GitHub 账户 / 模型配置 / 公共模板 / 上传模板**。
 
-![用户中心下拉](../screenshots/13-user-center.png)
+![用户中心下拉](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/13-user-center.png)
 
 *图 1 · 用户中心下拉（历史截图）：从这里进入账户、模型和模板功能；当前版本的上传模板也在同一菜单中。*
 
@@ -25,7 +25,7 @@
 
 之后由模板仓库维护者审阅合并。
 
-![上传为社区模板](../screenshots/16-upload.png)
+![上传为社区模板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/16-upload.png)
 
 *图 2 · 上传模板对话框：填写名称、描述、标签、署名，并预览将提交的内容。*
 
@@ -34,7 +34,7 @@
 用户中心 →「公共模板」会列出配置仓库 `templates/` 目录下的模板。
 点击「加载」会自动新建一张画布，把节点、连线、参数和代码一起下载进来。
 
-![公共模板和连接配置](../screenshots/15-community.png)
+![公共模板和连接配置](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/15-community.png)
 
 *图 3 · 社区模板面板：GitHub 登录状态、模板仓库/分支/目录、OAuth 配置和可加载模板列表。*
 
@@ -53,7 +53,7 @@
 入口：用户中心 →「GitHub 账户」。填写模板仓库和 OAuth App 的 Client ID / Secret，
 点「连接 GitHub」跳转授权（社区模板使用 `public_repo` + `read:user`），回调后 token 加密保存在本机。
 
-![GitHub 账户配置](../screenshots/14-github.png)
+![GitHub 账户配置](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/14-github.png)
 
 *图 4 · GitHub 账户/OAuth App 的配置界面。*
 

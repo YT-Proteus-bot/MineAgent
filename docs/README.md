@@ -14,16 +14,16 @@
 
 | 文档 | 讲什么 | 代表性截图 |
 | --- | --- | --- |
-| [画布与节点](features/canvas.md) | 界面布局、节点增删改、代码编辑、连线、自动连线、布局、背景、快捷键 | [总览](screenshots/00-overview.png)、[节点菜单](screenshots/02-node-menu.png) |
-| [运行与代码生成](features/run-and-codegen.md) | 保存生成、真实运行/预览、事件流、附件、独立运行导出项目 | [运行面板](screenshots/05-run.png) |
-| [Agent 模式与多 Agent 协作](features/agents-and-modes.md) | 推理模式、组织关系、节点级模型、可靠性、错误出口、Super-agent | [组织关系](screenshots/07-agent-org.png)、[模式下拉](screenshots/12-modes.png) |
-| [AI 助手与架构还原](features/assistant.md) | 工具集、写操作确认、记忆、架构指纹、源码还原 | [AI 助手](screenshots/11-assistant.png) |
-| [知识库](features/knowledge.md) | 创建知识库、分段与向量化、外部知识库、LLM Wiki | [知识库首页](screenshots/19-knowledge-base.png)、[创建向导](screenshots/20-knowledge-wizard.png) |
-| [模型与数据层](features/knowledge-and-data.md) | 模型优先级、Embedding / Rerank、向量库、数据源、数据中台 | [数据中台](screenshots/21-data-hub-sources.png)、[重排模型](screenshots/18-rerank-model.png) |
-| [工具预设与 Jev](features/tools.md) | 75 个工具预设、参数与密钥、Jev 结构化判断 | [节点面板](screenshots/04-node-picker.png) |
-| [评测与版本管理](features/evaluation-and-versions.md) | 数据集、批量评测、报告、版本历史与回滚 | [评测总览](screenshots/23-evaluation.png)、[版本历史](screenshots/25-version-history.png) |
-| [编排约束与服务设置](features/governance.md) | 17 条约束、自定义规则、服务化配置 | [约束](screenshots/08-constraints.png)、[服务设置](screenshots/17-service.png) |
-| [社区模板](features/community.md) | 加载/上传模板、GitHub OAuth、脱敏边界 | [公共模板](screenshots/15-community.png) |
+| [画布与节点](features/canvas.md) | 界面布局、节点增删改、代码编辑、连线、自动连线、布局、背景、快捷键 | [总览](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/00-overview.png)、[节点菜单](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/02-node-menu.png) |
+| [运行与代码生成](features/run-and-codegen.md) | 保存生成、真实运行/预览、事件流、附件、独立运行导出项目 | [运行面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/05-run.png) |
+| [Agent 模式与多 Agent 协作](features/agents-and-modes.md) | 推理模式、组织关系、节点级模型、可靠性、错误出口、Super-agent | [组织关系](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/07-agent-org.png)、[模式下拉](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/12-modes.png) |
+| [AI 助手与架构还原](features/assistant.md) | 工具集、写操作确认、记忆、架构指纹、源码还原 | [AI 助手](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/11-assistant.png) |
+| [知识库](features/knowledge.md) | 创建知识库、分段与向量化、外部知识库、LLM Wiki | [知识库首页](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/19-knowledge-base.png)、[创建向导](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/20-knowledge-wizard.png) |
+| [模型与数据层](features/knowledge-and-data.md) | 模型优先级、Embedding / Rerank、向量库、数据源、数据中台 | [数据中台](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/21-data-hub-sources.png)、[重排模型](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/18-rerank-model.png) |
+| [工具预设与 Jev](features/tools.md) | 75 个工具预设、参数与密钥、Jev 结构化判断 | [节点面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/04-node-picker.png) |
+| [评测与版本管理](features/evaluation-and-versions.md) | 数据集、批量评测、报告、版本历史与回滚 | [评测总览](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/23-evaluation.png)、[版本历史](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/25-version-history.png) |
+| [编排约束与服务设置](features/governance.md) | 17 条约束、自定义规则、服务化配置 | [约束](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/08-constraints.png)、[服务设置](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/17-service.png) |
+| [社区模板](features/community.md) | 加载/上传模板、GitHub OAuth、脱敏边界 | [公共模板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/15-community.png) |
 
 ## 参考资料
 

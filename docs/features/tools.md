@@ -8,7 +8,7 @@
 - `preview`：零依赖预览用，实现为 `run(ctx)`；
 - `native`：生成 `agent.py` 用，实现为对应框架的 `@tool` 函数体。
 
-![节点面板](../screenshots/04-node-picker.png)
+![节点面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/04-node-picker.png)
 
 *图 1 · 在画布上右键打开节点面板；添加 `tool` 节点后，于右侧节点详情选择工具预设。*
 

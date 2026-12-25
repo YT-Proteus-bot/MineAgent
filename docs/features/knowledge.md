@@ -5,7 +5,7 @@
 MineAgent 提供两条「让 Agent 读懂自己的资料」的路径：经典的**向量知识库**，以及把资料先整理成可读页面的 **LLM Wiki**。
 知识库是全局的，不属于某一张画布；每张画布通过 collection 或节点参数引用它，所以同一份资料可以被多张画布共用。
 
-![知识库首页](../screenshots/19-knowledge-base.png)
+![知识库首页](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/19-knowledge-base.png)
 
 *图 1 · 顶部「知识库」入口：空列表直接给出三种创建方式，右上角也可以搜索已有知识库。*
 
@@ -23,7 +23,7 @@ MineAgent 提供两条「让 Agent 读懂自己的资料」的路径：经典的
 2. **文本分段与清洗**：配置分段标识符、最大长度（默认 900）、重叠长度（默认 120），再选 Embedding 模型和向量库。
 3. **处理并完成**：显示建索引进度；完成后展示「文件数 · 片段数 · 向量维度」。
 
-![知识库创建向导：文本分段与清洗](../screenshots/20-knowledge-wizard.png)
+![知识库创建向导：文本分段与清洗](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/20-knowledge-wizard.png)
 
 *图 2 · 第二步：分段设置、Embedding 模型、向量库、知识库名称和描述。*
 

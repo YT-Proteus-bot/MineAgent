@@ -10,7 +10,7 @@ MineAgent 分别用「评测中台」和「版本历史」来回答。
 入口：顶部工具栏「🧪 评测」。评测针对**当前打开的画布**，直接调用它真实的运行链路，
 不另造一个简化执行器。
 
-![评测中台：任务总览](../screenshots/23-evaluation.png)
+![评测中台：任务总览](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/23-evaluation.png)
 
 *图 1 · 评测任务页：选择数据集、重复次数、是否启用 LLM 裁判，下方是历史任务列表。*
 
@@ -55,7 +55,7 @@ MineAgent 分别用「评测中台」和「版本历史」来回答。
 
 点击任务行的「查看」展开报告：
 
-![评测报告](../screenshots/24-evaluation-report.png)
+![评测报告](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/24-evaluation-report.png)
 
 *图 2 · 评测报告：规则通过率、LLM 均分、人工通过率、延迟分位、Token、失败分类、稳定性与按标签统计。*
 
@@ -94,7 +94,7 @@ MineAgent 分别用「评测中台」和「版本历史」来回答。
 入口：顶部「🕘 版本」。每张画布对应自己的生成项目；每次保存且内容有变化时，
 生成器会递增 `VERSION` 并归档上一版 `agent.py`。
 
-![版本历史](../screenshots/25-version-history.png)
+![版本历史](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/25-version-history.png)
 
 *图 3 · 版本历史弹窗：版本号、当前标记、生成时间、节点/连线数量、hash、回滚按钮和变更记录。*
 

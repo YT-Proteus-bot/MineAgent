@@ -1,6 +1,6 @@
 # MineAgent · 可视化 Agent 编排画布
 
-<!-- README 中已有的历史截图经 jsDelivr 加载并固定到提交哈希，避免 GitHub raw 在部分网络下返回 503；新增截图暂用仓库内相对路径，提交推送后可改为同一固定哈希地址。 -->
+<!-- README 与 docs 中的截图统一经 jsDelivr 加载并固定到提交哈希，避免 GitHub raw 在部分网络下限流或返回非图片内容导致破图；更新截图时先提交图片，再把链接同步到新哈希。 -->
 
 > Agent 定制自由化，Agent 流程可视化，降低普罗大众使用 Agent 的门槛。
 
@@ -8,7 +8,7 @@ MineAgent 是一个本地运行的前后端分离项目：在浏览器画布上�
 点「保存」就把整张画布编译成**一个可独立运行的 Python Agent 项目**，点「运行」直接在本机执行，
 并实时回传每一步。它既适合学习和验证 Agent 架构，也适合把原型继续做成可部署的服务。
 
-![MineAgent 画布总览](docs/screenshots/00-overview.png)
+![MineAgent 画布总览](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/00-overview.png)
 
 *画布、节点详情、运行面板在同一界面完成；上图是一张包含 Agent 循环、工具与人工审批的编排画布。*
 
@@ -70,9 +70,9 @@ API Key 可随便填一值，即可体验「画布 → 保存生成 → 运行 �
 
 | 画布与节点 | 运行与调试 |
 | --- | --- |
-| ![节点代码编辑](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@72ca09b4ab5bbd49deaa6b731459f1417cb13ec1/docs/screenshots/03-code-editor.png) | ![运行面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@72ca09b4ab5bbd49deaa6b731459f1417cb13ec1/docs/screenshots/05-run.png) |
+| ![节点代码编辑](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/03-code-editor.png) | ![运行面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/05-run.png) |
 | **AI 助手** | **113 种节点按需选择** |
-| ![AI 助手](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@72ca09b4ab5bbd49deaa6b731459f1417cb13ec1/docs/screenshots/11-assistant.png) | ![节点面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@72ca09b4ab5bbd49deaa6b731459f1417cb13ec1/docs/screenshots/04-node-picker.png) |
+| ![AI 助手](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/11-assistant.png) | ![节点面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/04-node-picker.png) |
 
 每个功能模块的完整截图、操作路径和细节说明都在下面的专题文档中。
 

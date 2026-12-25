@@ -9,7 +9,7 @@
 
 入口：顶部「⚠ 约束」。违规节点会在画布上标红并带 ⚠ 角标。
 
-![编排约束面板](../screenshots/08-constraints.png)
+![编排约束面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/08-constraints.png)
 
 *图 1 · 约束面板：当前通过/警告/提示数量、总规则数、自定义规则和检查入口。*
 
@@ -52,7 +52,7 @@
 
 入口：顶部「⚙ 服务」。它把整张画布当成一个后端服务来配置，**不改变流程图本身**。
 
-![服务设置面板](../screenshots/17-service.png)
+![服务设置面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/17-service.png)
 
 *图 2 · 服务设置：服务入口、会话与并发、可观测、安全四组。*
 

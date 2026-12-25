@@ -6,7 +6,7 @@
 本页聚焦「节点里的 Agent 怎么想、怎么分工」；更宏观的框架适配见
 [支持的框架与 33 种模式](../reference/frameworks.md)。
 
-![模式选择下拉](../screenshots/12-modes.png)
+![模式选择下拉](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/12-modes.png)
 
 *图 1 · 顶部「选择模式」不只是改一个设置值，而是可以按模式直接生成一套最小可运行画布。*
 
@@ -33,7 +33,7 @@
 在 agent 节点的属性面板里指定「上级」「下级」「平级」。改一边另一端会自动同步：
 给 A 勾选 B 为上级，B 的下级列表就会出现 A。
 
-![Agent 组织关系属性](../screenshots/07-agent-org.png)
+![Agent 组织关系属性](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/07-agent-org.png)
 
 *图 2 · Agent 节点属性：模型、上级/下级/平级和推理模式在同一处配置。*
 

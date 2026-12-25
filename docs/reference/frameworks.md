@@ -29,7 +29,7 @@ MineAgent 用同一张画布表达不同框架的 Agent 结构。当前分为「
 
 顶部「选择模式」下拉按当前框架列出可用模式。
 
-![模式选择](../screenshots/12-modes.png)
+![模式选择](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/12-modes.png)
 
 *图 1 · 模式下拉：每个条目展示类别、最少/默认节点数和一句说明。*
 

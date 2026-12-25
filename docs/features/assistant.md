@@ -5,7 +5,7 @@
 右侧的「AI 助手」不是普通聊天窗口，而是能读取画布、诊断运行、修改节点并生成新架构的 Agent。
 它默认打开；旁边的「节点详情」页签用于手动编辑选中的节点。
 
-![AI 助手](../screenshots/11-assistant.png)
+![AI 助手](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/11-assistant.png)
 
 *图 1 · AI 助手：在右侧提问，助手会结合当前画布、约束和最近一次运行记录作答或提议修改。*
 

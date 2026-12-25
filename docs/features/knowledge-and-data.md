@@ -10,11 +10,11 @@ MineAgent 把「用哪个模型」和「数据放在哪」分开配置：
 这样切换向量库或数据库只改配置，节点代码里的 `ctx.vector_search(...)`、`ctx.query_data(...)` 不用改。
 所有配置都属于**当前画布**，不同画布互不影响。
 
-![数据中台：数据源](../screenshots/21-data-hub-sources.png)
+![数据中台：数据源](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/21-data-hub-sources.png)
 
 *图 1 · 数据中台「数据源」页：已经接入的数据库会列在这里，可新建、编辑、删除、设为默认。*
 
-![数据中台：数据集](../screenshots/22-data-hub-datasets.png)
+![数据中台：数据集](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/22-data-hub-datasets.png)
 
 *图 2 · 「数据集」页：把数据源里的表或 SQL 查询登记成逻辑名，节点里直接按逻辑名取数。*
 
@@ -65,7 +65,7 @@ MineAgent 把「用哪个模型」和「数据放在哪」分开配置：
 
 只配向量模型也能跑通；如果 top1 经常不是最佳答案，加一层重排收益最明显。
 
-![重排模型配置](../screenshots/18-rerank-model.png)
+![重排模型配置](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/18-rerank-model.png)
 
 *图 3 · 画布配置里的「重排模型」页签：选择厂商并填写连接配置。*
 

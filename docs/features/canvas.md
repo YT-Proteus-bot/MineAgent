@@ -5,7 +5,7 @@
 画布是 MineAgent 的主工作区。它既是流程设计器，也是生成代码的视图：节点、连线、参数和代码在同一个界面编辑，
 保存后同步到 `projects/<画布名>/`。
 
-![当前界面画布总览](../screenshots/00-overview.png)
+![当前界面画布总览](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/00-overview.png)
 
 *图 0 · 画布总览：左侧是 React Flow 画布，右侧可切换 AI 助手和节点详情，底部是运行面板。*
 
@@ -44,7 +44,7 @@
 
 在画布上右键任意节点，会同时打开右侧「节点详情」和操作菜单：
 
-![节点右键菜单和节点详情](../screenshots/02-node-menu.png)
+![节点右键菜单和节点详情](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/02-node-menu.png)
 
 *图 1 · 节点菜单：编辑代码逻辑、编辑属性、重命名标识、复制、删除、连线、重置尺寸。*
 
@@ -58,7 +58,7 @@
 
 ### 节点面板
 
-![节点面板](../screenshots/04-node-picker.png)
+![节点面板](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/04-node-picker.png)
 
 *图 2 · 从空白处右键打开节点面板。面板按类别分组，顶部可输入关键词搜索。*
 
@@ -85,7 +85,7 @@
 - **属性**：标识、说明、节点参数、模型、组织关系、推理模式、系统提示、最大步数、可靠性等。
 - **代码逻辑**：这个节点运行时真正执行的 Python 代码；可以保存、恢复默认模板，也可以复制。
 
-![节点代码编辑](../screenshots/03-code-editor.png)
+![节点代码编辑](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/03-code-editor.png)
 
 *图 3 · 在节点详情里直接编辑代码逻辑；保存后会同步到生成项目的对应代码块。*
 
@@ -103,7 +103,7 @@
 
 ## 4. 节点库搜索
 
-![按 RAG 关键词搜索节点](../screenshots/09-node-library.png)
+![按 RAG 关键词搜索节点](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/09-node-library.png)
 
 *图 4 · 在节点面板输入「检索」，可看到查询改写、混合检索、关键词检索、上下文拼装等 RAG 节点。*
 
@@ -146,7 +146,7 @@
 
 画布默认是纸白色 `#f8fafc` 加浅灰点阵网格；也可以改成任意底色，或上传自己的背景图。
 
-![画布背景设置](../screenshots/06-background.png)
+![画布背景设置](https://cdn.jsdelivr.net/gh/YT-Proteus-bot/MineAgent@a12ed1d713bd48a935d5ff0dbcdc9aeb0a505a72/docs/screenshots/06-background.png)
 
 *图 5 · 画布背景面板：底色预设、取色器、背景图片与点阵网格。*
 
