@@ -1295,6 +1295,146 @@ def run(ctx: NodeContext):
 )
 
 _add(
+    "firecrawl_search", "Firecrawl 搜索",
+    "Firecrawl 网页搜索，返回标题、链接和摘要。无需 API Key 即可使用（有速率限制）；"
+    "配置 FIRECRAWL_API_KEY 可选。有 Key 时，同一个 Key 还能通过 Firecrawl Alexandria 访问数据提供商："
+    "https://alexandria.firecrawl.dev/benchmarks/research-papers。",
+    "query: str",
+    '''
+from runtime_sdk import NodeContext
+
+
+def run(ctx: NodeContext):
+    """Firecrawl：POST /v2/search，返回 data.web[{title, url, description}]。无需 key，可选 FIRECRAWL_API_KEY。"""
+    import json
+    import os
+    import urllib.error
+    import urllib.request
+
+    def _fail(e):
+        """把 HTTP 错误翻成一句能照做的中文。"""
+        try:
+            detail = json.loads(e.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            detail = {}
+        if not isinstance(detail, dict):
+            detail = {}
+        msg = detail.get("error") or detail.get("message") or ""
+        if not isinstance(msg, str):
+            msg = json.dumps(msg, ensure_ascii=False)
+        if e.code == 402:
+            hint = "（额度用完了，去 https://www.firecrawl.dev 查看用量）"
+        elif e.code == 429:
+            hint = "（被限流了，稍后再试，或配置 FIRECRAWL_API_KEY）"
+        elif e.code in (401, 403):
+            hint = "（Key 不对或已失效，检查 FIRECRAWL_API_KEY）"
+        else:
+            hint = ""
+        return f"Firecrawl 返回 {e.code}：{msg or e.reason}{hint}"
+
+    q = (ctx.params.get("query") or ctx.text).strip()
+    try:
+        n = int(ctx.params.get("max_results") or 5)
+    except (TypeError, ValueError):
+        n = 5
+    n = max(1, min(50, n))
+    key = (os.environ.get("FIRECRAWL_API_KEY") or ctx.params.get("api_key") or "").strip()
+    if not q:
+        return "需要查询内容：在「查询」参数里填，或从上游节点传进来"
+
+    headers = {"Content-Type": "application/json"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    req = urllib.request.Request(
+        "https://api.firecrawl.dev/v2/search", method="POST",
+        headers=headers,
+        data=json.dumps({"query": q, "limit": n}).encode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        return _fail(e)
+    except urllib.error.URLError as e:
+        return f"Firecrawl 请求失败：{getattr(e, 'reason', e)}"
+
+    payload = data.get("data") if isinstance(data, dict) else None
+    items = payload.get("web") if isinstance(payload, dict) else payload
+    out = []
+    for item in items or []:
+        if not isinstance(item, dict) or not item.get("url"):
+            continue
+        out.append(f"### {item.get('title') or item.get('url')}\\n{(item.get('description') or '')[:300]}\\n"
+                   f"- 来源：{item.get('url')}")
+    return "\\n\\n".join(out) or "没有结果"
+''',
+    '''
+    import json
+    import os
+    import urllib.error
+    import urllib.request
+
+    def _fail(e):
+        """把 HTTP 错误翻成一句能照做的中文。"""
+        try:
+            detail = json.loads(e.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            detail = {}
+        if not isinstance(detail, dict):
+            detail = {}
+        msg = detail.get("error") or detail.get("message") or ""
+        if not isinstance(msg, str):
+            msg = json.dumps(msg, ensure_ascii=False)
+        if e.code == 402:
+            hint = "（额度用完了，去 https://www.firecrawl.dev 查看用量）"
+        elif e.code == 429:
+            hint = "（被限流了，稍后再试，或配置 FIRECRAWL_API_KEY）"
+        elif e.code in (401, 403):
+            hint = "（Key 不对或已失效，检查 FIRECRAWL_API_KEY）"
+        else:
+            hint = ""
+        return f"Firecrawl 返回 {e.code}：{msg or e.reason}{hint}"
+
+    q = (query or "").strip()
+    try:
+        n = int(__PARAM_MAX_RESULTS__ or 5)  # 由 codegen/native.py 换成画布上填的值
+    except (TypeError, ValueError):
+        n = 5
+    n = max(1, min(50, n))
+    key = (os.environ.get("FIRECRAWL_API_KEY") or "").strip()
+    if not q:
+        return "需要查询内容：在「查询」参数里填，或从上游节点传进来"
+
+    headers = {"Content-Type": "application/json"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    req = urllib.request.Request(
+        "https://api.firecrawl.dev/v2/search", method="POST",
+        headers=headers,
+        data=json.dumps({"query": q, "limit": n}).encode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        return _fail(e)
+    except urllib.error.URLError as e:
+        return f"Firecrawl 请求失败：{getattr(e, 'reason', e)}"
+
+    payload = data.get("data") if isinstance(data, dict) else None
+    items = payload.get("web") if isinstance(payload, dict) else payload
+    out = []
+    for item in items or []:
+        if not isinstance(item, dict) or not item.get("url"):
+            continue
+        out.append(f"### {item.get('title') or item.get('url')}\\n{(item.get('description') or '')[:300]}\\n"
+                   f"- 来源：{item.get('url')}")
+    return "\\n\\n".join(out) or "没有结果"
+''',
+    [{"key": "query", "label": "查询", "default": ""},
+     {"key": "max_results", "label": "条数（1-50）", "default": 5},
+     {"key": "api_key", "label": "API Key（可选；预览用，生成的代码读环境变量）", "default": ""}],
+)
+
+_add(
     "serper_search", "Google 搜索", "Serper.dev 的 Google 搜索结果（需要 SERPER_API_KEY）。",
     "query: str",
     '''
