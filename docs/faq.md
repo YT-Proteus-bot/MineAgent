@@ -135,6 +135,29 @@ MineAgent 会自动创建一张 LangChain 架构图；也可在左上画布下�
 预设只额外发送固定的 `X-TF-Client-Name: MineAgent` 头，用于标明来源应用，不含用户信息。
 详见 [工具预设与 Jev](features/tools.md#tinysearch-网页搜索) 和 [TinyFish 隐私政策](https://www.tinyfish.ai/privacy-policy)。
 
+**Agent Nexus 服务发现会直接调用找到的第三方服务吗？**
+
+不会。`agent_nexus_discover` 只查询 Agent Nexus 目录并返回候选 API / MCP Server / CLI 的调用入口、认证方式和文档链接。
+是否调用、用什么凭据调用，仍由你的 Agent 或后续节点决定。
+
+**Agent Nexus 服务发现需要 API Key 吗？**
+
+不需要，免 Key 即可使用。设置 `AGENT_NEXUS_API_KEY`（或预览时填写节点 `API Key`）可使用更高额度；
+当前 Agent Nexus 公开接口提示匿名层为 100 次/天/IP、免费 Key 为 1,000 次/天，实际以第三方当前说明为准。
+生成的 `agent.py` 只读环境变量，预览参数不会写入代码。
+
+**Agent Nexus 的 `up`、`reliability` 和 `verified` 能当作调用保证吗？**
+
+不能。`current_health` 是最近一次探测结果，`reliability_score` 是历史观测评分，`verified` 是 Agent Nexus 自己的标记；
+它们都是第三方提供的信息，不代表 MineAgent 的验证，也不保证具体调用成功或服务安全。预设会同时显示 `verified` 和探测时间，
+调用前仍应核对官方文档、权限范围与认证要求。
+
+**查询 Agent Nexus 会把数据发给第三方吗？**
+
+会。需求描述和可选的 Key 会发送给 `agentnexus.app`，不要放入密钥、密码、个人隐私或未脱敏业务资料。
+详见 [Agent Nexus Privacy Notice](https://agentnexus.app/privacy)、[Terms & Conditions](https://agentnexus.app/terms) 和
+[工具预设与 Jev](features/tools.md#agent-nexus-服务发现)。
+
 ## 文档与截图
 
 **为什么部分截图顶栏按钮和现在不一样？**

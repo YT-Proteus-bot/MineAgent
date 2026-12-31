@@ -44,7 +44,7 @@ node test\ui-smoke.mjs
 ## 3. 工具预设与节点数量检查
 
 ```powershell
-# 当前主分支有 76 个工具预设，统计脚本会按类型列出
+# 当前主分支有 77 个工具预设，统计脚本会按类型列出
 .\.venv\Scripts\python.exe tools\count_tool_presets.py
 
 # 工具预设的 preview / native 一致性与离线断言
@@ -57,6 +57,10 @@ node test\ui-smoke.mjs
 覆盖请求 URL、方法、查询与地区/语言参数、请求头、结果条数截断、2000 字查询上限、
 无 Key / 非法 Key 不发请求，以及 401 / 402 / 429 错误提示。完整密钥或真实搜索质量需要在本地配置
 `TINYFISH_API_KEY` 后单独验证。
+
+`check_agent_nexus()` 同样使用模拟的 `urlopen`，覆盖预设注册、免 Key 与可选 Key、`need` / `limit`
+参数、preview 与 native 的条数贯通、`verified` / 探测时间输出、非法 Key、
+空查询、无匹配，以及 401 / 429 / URLError / 非 JSON 的可读错误提示。不会真实请求 Agent Nexus。
 
 ## 4. mock 模型
 

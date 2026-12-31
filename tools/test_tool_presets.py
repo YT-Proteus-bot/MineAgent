@@ -23,7 +23,10 @@ sys.path.insert(0, str(ROOT / "backend" / "app" / "runtime"))
 from backend.app.tool_presets import TOOL_PRESETS  # noqa: E402
 
 # 有 key 的搜索预设，key 统一从这些环境变量读
-SEARCH_KEYS = ("TAVILY_API_KEY", "SERPER_API_KEY", "KEENABLE_API_KEY", "TINYFISH_API_KEY")
+SEARCH_KEYS = (
+    "TAVILY_API_KEY", "SERPER_API_KEY", "KEENABLE_API_KEY", "TINYFISH_API_KEY",
+    "AGENT_NEXUS_API_KEY",
+)
 
 
 class FakeCtx:
@@ -348,6 +351,161 @@ def check_tinyfish() -> tuple[int, int]:
     return ok, total
 
 
+def _mocked_nexus(seen: dict):
+    """GET 版的假 urlopen：返回一条完整的服务匹配和一条应被跳过的脏数据。"""
+
+    def _open(req, timeout=None):
+        seen["url"] = req.full_url
+        seen["method"] = req.get_method()
+        seen["headers"] = {k.lower(): v for k, v in req.header_items()}
+        seen["data"] = req.data
+        seen["timeout"] = timeout
+        return _FakeResp({"matches": [
+            {
+                "slug": "example-api",
+                "name": "Example API",
+                "category": "api",
+                "summary": "Send an example request.",
+                "call": {
+                    "endpoint": "https://api.example.com/send",
+                    "auth_mode": "API key header",
+                    "docs_url": "https://docs.example.com/",
+                },
+                "current_health": {"status": "up", "checked_at": "2026-12-31T00:00:00Z"},
+                "trust": {"reliability_score": 78, "verified": False},
+            },
+            "not-a-service-object",
+        ]})
+
+    return _open
+
+
+def check_agent_nexus() -> tuple[int, int]:
+    """agent_nexus_discover 的注册、请求构造、参数贯通、无 key 和错误处理，全程不发真实请求。"""
+    from urllib.parse import parse_qs, urlsplit
+
+    ok = total = 0
+    real = urllib.request.urlopen
+    saved = {k: os.environ.get(k) for k in SEARCH_KEYS}
+    try:
+        checks = [("已注册进 TOOL_PRESETS", "agent_nexus_discover" in TOOL_PRESETS)]
+        ok, total = _report("注册", checks, ok, total)
+
+        # 1) 免 key 也能请求：GET、URL 参数、25 秒超时、没有认证头。
+        os.environ.pop("AGENT_NEXUS_API_KEY", None)
+        seen: dict = {}
+        urllib.request.urlopen = _mocked_nexus(seen)
+        out = str(_run_preview("agent_nexus_discover", "忽略我",
+                               {"query": "send transactional email", "limit": 3}))
+        url = urlsplit(seen.get("url", ""))
+        ok, total = _report("免 key", [
+            ("GET 且没有 body", seen.get("method") == "GET" and seen.get("data") is None),
+            ("地址和方法", f"{url.scheme}://{url.netloc}{url.path}" == "https://agentnexus.app/api/public/discover"),
+            ("need 和 limit 走 URL 参数", parse_qs(url.query) == {"need": ["send transactional email"], "limit": ["3"]}),
+            ("没有 Key 时不带认证头", "x-api-key" not in seen.get("headers", {})),
+            ("带 User-Agent 和 Accept", seen.get("headers", {}).get("accept") == "application/json"
+             and seen.get("headers", {}).get("user-agent") == "MineAgent/1.0"),
+            ("超时 25 秒", seen.get("timeout") == 25),
+            ("输出 endpoint / auth / docs", all(s in out for s in (
+                "https://api.example.com/send", "API key header", "https://docs.example.com/"))),
+            ("同时显示 verified=false 和探测时间", "verified=false" in out and "2026-12-31T00:00:00Z" in out),
+            ("显示状态和可靠性分数", "up" in out and "reliability 78" in out),
+            ("跳过非对象结果", "not-a-service-object" not in out and out.count("Example API") == 1),
+        ], ok, total)
+
+        # 2) 预览参数可带 key；非法 header 在发送前拒绝；条数两端截断/默认值。
+        seen = {}
+        urllib.request.urlopen = _mocked_nexus(seen)
+        _run_preview("agent_nexus_discover", "x", {"query": "x", "api_key": "nx-test"})
+        preview_key_header = seen.get("headers", {}).get("x-api-key")
+        seen = {}
+        urllib.request.urlopen = _mocked_nexus(seen)
+        bad_key = str(_run_preview("agent_nexus_discover", "x",
+                                   {"query": "x", "api_key": "nx\r\nX: 1"}))
+        seen_bad = dict(seen)
+        seen = {}
+        urllib.request.urlopen = _mocked_nexus(seen)
+        _run_preview("agent_nexus_discover", "x", {"query": "x", "limit": 999})
+        high_limit = parse_qs(urlsplit(seen["url"]).query).get("limit")
+        seen = {}
+        urllib.request.urlopen = _mocked_nexus(seen)
+        _run_preview("agent_nexus_discover", "x", {"query": "x", "limit": "abc"})
+        bad_limit = parse_qs(urlsplit(seen["url"]).query).get("limit")
+        ok, total = _report("preview 参数", [
+            ("预览 api_key 走 x-api-key", preview_key_header == "nx-test"),
+            ("非法 key 不发请求且不回显", not seen_bad and "重新复制" in bad_key and "X: 1" not in bad_key),
+            ("limit 夹到上限 20", high_limit == ["20"]),
+            ("limit 非数字退回 5", bad_limit == ["5"]),
+        ], ok, total)
+
+        # 3) native 要么读环境变量，要么不带 key；画布上的 limit 必须进入 URL。
+        os.environ["AGENT_NEXUS_API_KEY"] = "nx-test"
+        seen = {}
+        urllib.request.urlopen = _mocked_nexus(seen)
+        native = str(_run_native("agent_nexus_discover", {"limit": 7}))
+        nq = parse_qs(urlsplit(seen.get("url", "")).query)
+        ok, total = _report("native", [
+            ("用上画布 limit=7", nq.get("limit") == ["7"]),
+            ("native 读环境变量 key", seen.get("headers", {}).get("x-api-key") == "nx-test"),
+            ("native 同样输出健康信息", "verified=false" in native and "reliability 78" in native),
+        ], ok, total)
+
+        # 4) 空查询不发请求；接口无匹配时返回可读提示。
+        os.environ.pop("AGENT_NEXUS_API_KEY", None)
+        seen = {}
+        urllib.request.urlopen = _mocked_nexus(seen)
+        empty = str(_run_preview("agent_nexus_discover", "   ", {}))
+        urllib.request.urlopen = lambda req, timeout=None: _FakeResp({"matches": []})
+        none = str(_run_preview("agent_nexus_discover", "x", {"query": "x"}))
+        ok, total = _report("空输入", [
+            ("空查询提示且不发请求", "需要描述你的需求" in empty and not seen),
+            ("无匹配有可读提示", "未找到匹配" in none),
+        ], ok, total)
+
+        # 5) 错误变成可读文本而不是向节点外抛异常。
+        def _raise(code: int, payload: dict):
+            def _open(req, timeout=None):
+                raise urllib.error.HTTPError(req.full_url, code, "err", None,
+                                             io.BytesIO(json.dumps(payload).encode("utf-8")))
+            return _open
+
+        urllib.request.urlopen = _raise(429, {"error": {"message": "slow down"}})
+        msg_429 = str(_run_preview("agent_nexus_discover", "x", {"query": "x"}))
+        urllib.request.urlopen = _raise(401, {"error": {"message": "bad key"}})
+        msg_401 = str(_run_preview("agent_nexus_discover", "x", {"query": "x"}))
+        os.environ["AGENT_NEXUS_API_KEY"] = "nx-test"
+        urllib.request.urlopen = _raise(429, {"error": {"message": "slow down"}})
+        native_err = str(_run_native("agent_nexus_discover", {"limit": 3}))
+        os.environ.pop("AGENT_NEXUS_API_KEY", None)
+        urllib.request.urlopen = lambda req, timeout=None: (_ for _ in ()).throw(
+            urllib.error.URLError("offline"))
+        msg_url = str(_run_preview("agent_nexus_discover", "x", {"query": "x"}))
+
+        class _BadResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self):
+                return b"<html>not json</html>"
+
+        urllib.request.urlopen = lambda req, timeout=None: _BadResp()
+        msg_json = str(_run_preview("agent_nexus_discover", "x", {"query": "x"}))
+        ok, total = _report("错误处理", [
+            ("429 返回限流/额度提示", "429" in msg_429 and "额度" in msg_429 and "slow down" in msg_429),
+            ("401 提示检查 Key", "401" in msg_401 and "AGENT_NEXUS_API_KEY" in msg_401),
+            ("native 也处理 HTTP 错误", "429" in native_err and "slow down" in native_err),
+            ("URLError 转成中文提示", "请求失败" in msg_url and "offline" in msg_url),
+            ("非 JSON 不向外抛异常", "请求失败" in msg_json and "JSONDecodeError" in msg_json),
+        ], ok, total)
+    finally:
+        urllib.request.urlopen = real
+        _clear_search_keys(saved)
+    return ok, total
+
+
 def main():
     total = ok = 0
     for name, text, params in CASES:
@@ -372,7 +530,8 @@ def main():
     param_ok, param_total = check_preset_params()
     keen_ok, keen_total = check_keenable()
     tf_ok, tf_total = check_tinyfish()
-    print(f"\n{param_ok + keen_ok + tf_ok}/{param_total + keen_total + tf_total} 离线断言通过")
+    nexus_ok, nexus_total = check_agent_nexus()
+    print(f"\n{param_ok + keen_ok + tf_ok + nexus_ok}/{param_total + keen_total + tf_total + nexus_total} 离线断言通过")
 
 
 if __name__ == "__main__":

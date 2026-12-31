@@ -21,7 +21,7 @@ MineAgent/
 │  │  ├─ node_registry.py         # 113 种节点类型注册表
 │  │  ├─ node_templates*.py       # 节点的默认预览代码 run(ctx)
 │  │  ├─ node_docs.py             # 节点悬停说明
-│  │  ├─ tool_presets*.py         # 76 个工具预设的 preview / native 实现
+│  │  ├─ tool_presets*.py         # 77 个工具预设的 preview / native 实现
 │  │  ├─ framework_templates.py   # 框架 + 架构图模板 + 自动布局
 │  │  ├─ framework_modes.py       # 框架支持的推理/协作模式
 │  │  ├─ mode_templates.py        # 33 套模式模板

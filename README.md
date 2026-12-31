@@ -27,7 +27,7 @@ MineAgent 是一个本地运行的前后端分离项目：在浏览器画布上�
 | **多 Agent 与多模式** | 每个 Agent 可单独选推理模式，支持上下级组织关系、节点级模型、重试、超时、限流、错误分支和并行委派。 |
 | **AI 助手** | 内置能调用工具的助手，可诊断失败、修改画布、生成节点代码、还原开源 Agent 架构，写操作需确认后应用。 |
 | **知识库与数据层** | 文档知识库、LLM Wiki、向量模型、重排模型、向量库和数据源；同一套节点代码可以切换底层实现。 |
-| **工具与扩展** | 76 个工具预设，含 TinySearch 网页搜索；覆盖搜索、网页、文件、Office、SQL、HTTP、MCP、团队任务等，并支持 Jev 结构化判断。 |
+| **工具与扩展** | 77 个工具预设，含 TinySearch 网页搜索、Agent Nexus 服务发现；覆盖搜索、网页、文件、Office、SQL、HTTP、MCP、团队任务等，并支持 Jev 结构化判断。 |
 | **工程化落地** | 17 条编排约束、画布级服务设置、会话持久化、可观测、Docker、CI 测试，以及历史版本回滚。 |
 | **社区与评测** | 从 GitHub 加载/分享画布模板；用数据集做规则、LLM 裁判和人工复核三层评测。 |
 
@@ -90,6 +90,20 @@ API Key 可随便填一值，即可体验「画布 → 保存生成 → 运行 �
 
 完整参数、错误码和实现细节见 [工具预设与 Jev 的 TinySearch 小节](docs/features/tools.md#tinysearch-网页搜索)。
 
+## 内置服务发现：Agent Nexus
+
+`agent_nexus_discover` 根据自然语言需求，从 Agent Nexus 目录查找 API、MCP Server 或 CLI 工具，返回调用入口、认证方式和健康信息。它只做服务发现，不会自动调用搜索结果里的第三方服务。
+
+| 项目 | 说明 |
+| --- | --- |
+| **启用** | 可免 Key 使用；设置 `AGENT_NEXUS_API_KEY` 可使用更高的免费额度（以 Agent Nexus 当前说明为准）。预览时也可填节点的 `API Key` 参数；生成的 `agent.py` 只读环境变量。 |
+| **主要参数** | `query` 必填；`limit` 为 1～20，默认 5。 |
+| **返回值** | 服务名称、类别、摘要、Endpoint、Auth、Docs，以及最近探测状态、探测时间、历史可靠性评分和 `verified` 标记。 |
+| **可信度** | 健康状态和评分是 Agent Nexus 的第三方观测，不是调用成功的保证；调用前核对官方文档、权限和认证要求。 |
+| **隐私** | 查询会发送给 `agentnexus.app` 的第三方服务，不要提交密钥、个人隐私等敏感内容。详见 [Agent Nexus 隐私政策](https://agentnexus.app/privacy)。 |
+
+完整参数、错误码和实现细节见 [工具预设与 Jev 的 Agent Nexus 小节](docs/features/tools.md#agent-nexus-服务发现)。
+
 ---
 
 ## 功能文档
@@ -105,7 +119,7 @@ API Key 可随便填一值，即可体验「画布 → 保存生成 → 运行 �
 
 - [知识库](docs/features/knowledge.md)：三种创建方式、分段与 Embedding、外部知识库、LLM Wiki。
 - [模型与数据层](docs/features/knowledge-and-data.md)：全局/画布/节点模型优先级、向量与重排、数据中台、46 个向量库、48 个数据源。
-- [工具预设与 Jev](docs/features/tools.md)：76 个工具预设分类速查、TinySearch 搜索用法、密钥约定、Jev 结构化意图识别。
+- [工具预设与 Jev](docs/features/tools.md)：77 个工具预设分类速查、TinySearch / Agent Nexus 用法、密钥约定、Jev 结构化意图识别。
 - [评测与版本管理](docs/features/evaluation-and-versions.md)：数据集、规则/LLM/人工评测、对比与趋势、版本留档与回滚。
 - [编排约束与服务设置](docs/features/governance.md)：17 条约束规则、自定义规则、服务入口、会话并发、可观测与安全。
 - [社区模板](docs/features/community.md)：加载公共模板、上传自己的画布、GitHub OAuth 配置与脱敏边界。

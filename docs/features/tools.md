@@ -3,7 +3,7 @@
 [← 返回文档首页](../README.md) · [项目 README](../../README.md)
 
 拖一个 `tool` 节点到画布，在「节点详情」里选预设，参数和代码就会一起填好。
-当前共 **76 个工具预设**，每个预设都有两份实现：
+当前共 **77 个工具预设**，每个预设都有两份实现：
 
 - `preview`：零依赖预览用，实现为 `run(ctx)`；
 - `native`：生成 `agent.py` 用，实现为对应框架的 `@tool` 函数体。
@@ -12,7 +12,7 @@
 
 *图 1 · 在画布上右键打开节点面板；添加 `tool` 节点后，于右侧节点详情选择工具预设。*
 
-## 1. 网络与搜索（20）
+## 1. 网络与搜索（21）
 
 | 预设 | 作用 |
 | --- | --- |
@@ -36,6 +36,7 @@
 | `firecrawl_search` | Firecrawl 网页搜索，返回标题、链接和摘要（可选 `FIRECRAWL_API_KEY`，无 key 时受 Firecrawl 的额度和网络限制） |
 | `tinyfish_search` | TinySearch 网页搜索，返回标题、链接、摘要和日期（需 `TINYFISH_API_KEY`；可选地区、语言） |
 | `serper_search` | Serper.dev 的 Google 搜索结果（需 `SERPER_API_KEY`） |
+| `agent_nexus_discover` | Agent Nexus 服务发现：按需求查找 API / MCP Server / CLI，返回调用入口、认证方式、健康状态与可靠性信息 |
 
 ### TinySearch 网页搜索
 
@@ -95,6 +96,69 @@
 #### 隐私
 
 查询会交给 TinyFish 的第三方服务处理。TinyFish 披露其可能记录查询并用于改进服务，请避免在查询中放入 API Key、密码、个人隐私或未脱敏业务资料。数据处理方式见 [TinyFish 隐私政策](https://www.tinyfish.ai/privacy-policy)。
+
+### Agent Nexus 服务发现
+
+`agent_nexus_discover` 按自然语言需求，从 Agent Nexus 目录查找可用的 API、MCP Server 与 CLI 工具。它返回候选服务的调用入口和认证方式，是一个**服务发现**工具，不会代替你调用候选服务。
+
+#### 启用与 Key
+
+- 可免 Key 使用。Agent Nexus 当前公开接口提示：匿名层为 **100 次/天/IP**，免费 Key 为 **1,000 次/天**；额度由第三方调整，以其当前页面为准。
+- 可选设置 `AGENT_NEXUS_API_KEY`；画布预览时也可以填写节点的 `API Key` 参数。该参数只用于预览，生成的 `agent.py` 只读环境变量。
+- 没有 Key 也可以正常搜索；Key 中含空格、换行或非 ASCII 字符时会在发送前被拒绝，错误信息不会回显该值。
+
+#### 参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `query` | 必填 | 自然语言需求描述，例如 `send transactional email`。 |
+| `limit` | `5` | 返回条数，范围 1～20。preview 与生成的 native 代码都会使用画布上的值。 |
+| `api_key` | 空 | 仅预览使用的可选 Key；native 只读 `AGENT_NEXUS_API_KEY`。 |
+
+#### 请求与输出
+
+预设发送 `GET https://agentnexus.app/api/public/discover?need=...&limit=...`，超时 25 秒。请求头包括：
+
+- `User-Agent: MineAgent/1.0`；
+- `Accept: application/json`；
+- 有 Key 时带 `x-api-key`。
+
+每个匹配服务会输出名称、类别、摘要、Endpoint、Auth 和 Docs，以及来自 Agent Nexus 的健康与可靠性信息：
+
+```text
+1. Example API (api) [up, reliability 78, verified=false]
+   Send an example request.
+   Checked: 2026-12-31T00:00:00Z
+   Endpoint: https://api.example.com/send
+   Auth: API key header
+   Docs: https://docs.example.com/
+```
+
+这些字段的含义：
+
+- **current_health / status**：Agent Nexus 最近一次探测的状态；
+- **checked_at / last_probe_at**：探测时间，预设会显示为 `Checked`；
+- **trust.reliability_score**：基于历史探测和报告得到的 0～100 分；
+- **trust.verified**：Agent Nexus 的验证标记；预设会显式显示 `verified=true/false`，缺失时不显示。
+
+这些值和评分都是 **Agent Nexus 的第三方观测**，不代表 MineAgent 的验证，也不保证具体调用一定成功或安全。调用返回的第三方服务前，请自行核对官方文档、权限范围、认证要求与当前健康时间。预设只展示上述摘要，不包含完整证据明细。
+
+#### 错误与限制
+
+| 情况 | 预设行为 |
+| --- | --- |
+| 空需求 | 返回需要描述需求的提示，不发送请求 |
+| Key 含非法 header 字符 | 直接提示重新复制，不发送请求，也不回显 Key |
+| 401 / 403 | 返回状态码与服务端消息，并提示检查 `AGENT_NEXUS_API_KEY` |
+| 429 | 返回状态码、服务端消息，并提示可能请求过多或额度用完 |
+| 5xx | 返回状态码、服务端消息，并提示服务暂时不可用 |
+| 网络错误、读超时、断流、非 JSON | 返回中文错误提示或异常类型，不直接抛异常 |
+| 返回不是 JSON 对象 / 无匹配 | 分别返回格式异常提示或「未找到匹配…的服务」 |
+
+#### 隐私
+
+需求描述（以及配置的 Key）会发送给 **Agent Nexus 的第三方服务** `agentnexus.app`。不要发送 API Key、密码、个人隐私或未脱敏业务资料。
+Agent Nexus 的隐私说明见 [Privacy Notice](https://agentnexus.app/privacy)，条款见 [Terms & Conditions](https://agentnexus.app/terms)。
 
 ## 2. 文件与目录（8）
 
@@ -223,6 +287,8 @@ key 统一填在项目 `.env`。节点参数里的「API Key」只在**预览**�
 - **TinySearch**：`TINYFISH_API_KEY` 必填，在 [TinyFish 控制台](https://agent.tinyfish.ai/api-keys) 创建。
   地区和语言都不填时按 US、英文搜索。请求会带一个固定的 `X-TF-Client-Name: MineAgent` 头，只标明来源应用，不含用户信息。
   查询由 TinyFish 处理；TinyFish 披露可能记录查询并用于改进服务，不要发送敏感信息。数据政策见 [TinyFish 隐私政策](https://www.tinyfish.ai/privacy-policy)。
+- **Agent Nexus**：`AGENT_NEXUS_API_KEY` 可选。免 Key 也能用，Key 用于提高额度；查询需求及可选的 Key 会发送给 `agentnexus.app`。
+  健康状态与可靠性评分由 Agent Nexus 提供，是第三方观测，不保证调用成功；数据政策见 [Agent Nexus Privacy Notice](https://agentnexus.app/privacy)。
 - **Tavily / Serper.dev / WolframAlpha**：同样会记录各自的请求，请按各家隐私政策使用。
 - 在画布上保存 key 不会写进生成代码；不要把真实 `.env` 提交到 git。
 

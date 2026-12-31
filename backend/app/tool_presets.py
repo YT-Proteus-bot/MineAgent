@@ -1457,3 +1457,10 @@ try:
     TOOL_PRESETS.update(EXT_PRESETS)
 except Exception:  # noqa: BLE001  扩展文件缺失时不影响主功能
     pass
+
+try:
+    from .tool_presets_agent_nexus import AGENT_NEXUS_PRESETS
+
+    TOOL_PRESETS.update(AGENT_NEXUS_PRESETS)
+except Exception:  # noqa: BLE001  可选扩展缺失时不影响主功能
+    pass
